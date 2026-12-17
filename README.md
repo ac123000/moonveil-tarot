@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-It works without any setup, using built-in readings. For AI readings, copy `.env.example` to `.env.local` and add a Gemini API key.
+It works without any setup, using simple built-in text. With a key, the directions and the reading are written by AI for each question. For AI readings, copy `.env.example` to `.env.local` and add a Gemini API key.
 
 ## Put it on Vercel
 

@@ -26,15 +26,29 @@ test('rejects bad input', async () => {
   await assert.rejects(getReading({ topic: 'Love', cards: [spread[0], spread[0], spread[0]] }, {}), /once/)
   await assert.rejects(getReading({ topic: 'Love', cards: [{ id: 'constructor' }, ...spread.slice(1)] }, {}), /Unknown/)
 })
-test('uses the AI answer, and falls back when it fails or is incomplete', async (t) => {
+test('with a key, every word comes from the AI', async (t) => {
   t.mock.method(console, 'error', () => {})
   const good = { directions: [1, 2, 3].map((n) => ({ title: `T${n}`, detail: 'D.' })) }
-  t.mock.method(globalThis, 'fetch', reply(good))
+  const ok = reply(good)
+  let sent = []
+  t.mock.method(globalThis, 'fetch', async (url, init) => { sent.push([url, JSON.parse(init.body)]); return ok() })
+  const d = await getDirections({ question: 'Should I text him first?' }, key)
+  assert.equal(d.source, 'ai')
+  assert.match(JSON.stringify(sent[0][1]), /Should I text him first/)
+
+  const full = { summary: 's', cards: ['a', 'b', 'c'], unnoticed: 'u', steps: ['1', '2', '3'], affirmation: 'a' }
+  sent = []
+  globalThis.fetch = async (url, init) => { sent.push([url, init.body]); return reply(full)() }
+  await getReading({ question: 'Q here', direction: 'My angle', directionDetail: 'The detail', cards: spread, lang: 'zh' }, key)
+  for (const part of [/Q here/, /My angle: The detail/, /皇帝/, /简体中文/]) assert.match(sent[0][1], part)
+
+  // First model fails, second answers.
+  let n = 0
+  globalThis.fetch = async () => (n++ ? ok() : { ok: false, status: 503, text: async () => 'busy' })
   assert.equal((await getDirections({ topic: 'Work' }, key)).source, 'ai')
-  globalThis.fetch = reply({ directions: [] })
-  assert.equal((await getDirections({ topic: 'Work' }, key)).source, 'built-in')
-  globalThis.fetch = reply({}, false)
-  assert.equal((await getReading({ topic: 'Work', cards: spread }, key)).source, 'built-in')
+  // Both fail: an error, never stock text.
+  globalThis.fetch = async () => ({ ok: false, status: 500, text: async () => '' })
+  await assert.rejects(getReading({ topic: 'Work', cards: spread }, key))
 })
 test('someone in crisis is offered support instead of a reading', async () => {
   assert.deepEqual(await getDirections({ question: 'I want to die' }, {}), { support: true })

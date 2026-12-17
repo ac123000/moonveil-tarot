@@ -163,7 +163,7 @@ export default function App() {
     })
   }
   const read = () =>
-    request('/api/reading', { question, topic, direction: direction.title, cards: cards.map(({ id, reversed }) => ({ id, reversed })) }, (d) => {
+    request('/api/reading', { question, topic, direction: direction.title, directionDetail: direction.detail, cards: cards.map(({ id, reversed }) => ({ id, reversed })) }, (d) => {
       setReading(d)
       setStage('reading')
     })
