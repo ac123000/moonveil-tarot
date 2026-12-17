@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import { CARDS } from '../lib/cards.js'
 import { CARDS_ZH } from '../lib/cards-zh.js'
 import { TEXT, TOPICS } from './text.jsx'
@@ -317,6 +318,7 @@ export default function App() {
         <p>{t.footer}</p>
         <p className="credit">{t.disclaimer} {t.data} <a href="https://tarostarot.com/tarot-card-data" target="_blank" rel="noreferrer">Taro's Tarot</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>)</p>
       </footer>
+      <SpeedInsights />
     </div>
   )
 }
