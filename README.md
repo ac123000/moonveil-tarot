@@ -24,6 +24,7 @@ If you add the key after the first deploy, redeploy for it to take effect.
 - `src/`: the page visitors see (React + Vite)
 - `api/`: two Vercel functions that keep the AI key off the page
 - `lib/reading.js`: prompts, input checks and built-in readings
+- `lib/intents.js`: built-in directions matched to the question
 - `lib/cards.js`: the 78 cards and their meanings
 - `lib/cards-zh.js`: Chinese card names and meanings
 - `src/text.jsx`: all on-page wording in both languages

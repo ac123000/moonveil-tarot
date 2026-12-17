@@ -56,3 +56,11 @@ test('Chinese covers every card, the readings and the errors', async () => {
   await assert.rejects(getDirections({ lang: 'zh' }, {}), zh)
   assert.deepEqual(await getDirections({ question: '我不想活了', lang: 'zh' }, {}), { support: true })
 })
+test('built-in directions follow the question', async () => {
+  const titles = async (question, lang = 'en') => (await getDirections({ question, lang }, {})).directions.map((d) => d.title).join('|')
+  const en = ['Should I text him first?', 'Do I still love my ex?', 'Should I quit my job?', 'Will I get the offer?', 'Should I move to New York?', 'Why am I so tired?', 'How do I talk to my mom?', 'Can I afford this?', 'Will I pass my exam?']
+  const zh = ['我该不该给他发消息？', '前任还会回来吗？', '我要不要辞职？', '面试能过吗？', '要不要换城市？', '为什么这么累？', '怎么跟妈妈沟通？', '最近财运怎么样？', '考试能过吗？']
+  assert.equal(new Set(await Promise.all(en.map((q) => titles(q)))).size, en.length)
+  assert.equal(new Set(await Promise.all(zh.map((q) => titles(q, 'zh')))).size, zh.length)
+  assert.equal((await getDirections({ question: 'Should I text him first?' }, {})).directions.length, 3)
+})
